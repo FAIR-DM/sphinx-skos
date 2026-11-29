@@ -23,7 +23,7 @@ classifiers = [
 ]
 dependencies = [
     "docutils>=0.21",
-    "sphinx-daisyui>=0.2.0",
+    "sphinx-daisyui>=0.2.0,<0.3",
     "rdflib>=7.6",
     "sphinx>=9.0",
 ]

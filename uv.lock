@@ -1140,7 +1140,7 @@ requires-dist = [
     { name = "docutils", specifier = ">=0.21" },
     { name = "rdflib", specifier = ">=7.6" },
     { name = "sphinx", specifier = ">=9.0" },
-    { name = "sphinx-daisyui", specifier = ">=0.2.0" },
+    { name = "sphinx-daisyui", specifier = ">=0.2.0,<0.3" },
 ]
 
 [package.metadata.requires-dev]
