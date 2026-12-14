@@ -6,6 +6,8 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [v0.6.0] - 2026-12-14
+
 ### Changed
 
 - sphinx-daisyui 0.4 is allowed.
