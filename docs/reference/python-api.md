@@ -36,8 +36,24 @@ warnings take part in Sphinx's warning handling, including `-W`.
 `collapse_navigation(app, pagename, templatename, context, doctree)`
 : Connected to Sphinx's `html-page-context` event, before the theme's own handlers. Replaces the
   page's `toctree` template function with one that builds the same table of contents and drops
-  the children of every entry below the top level that is not on the current page's branch. See
+  the children of every entry below the top level that is not on the current page's branch, and
+  of every vocabulary's entry, at any level, unless the page is one of its own. See
   [Navigation](settings.md#navigation).
+
+`release_unlisted_index(app, env)`
+: Connected to Sphinx's `env-updated` event, after every document is read. When the site's own
+  tables of contents list every vocabulary's page, it marks the generated index as an orphan, so
+  Sphinx does not warn that the index is in no table of contents. Otherwise it leaves the index
+  as it was generated, and a site that lists neither still gets the warning. See [List the
+  vocabularies under a caption](../how-to/add-vocabulary-pages-to-a-site.md#list-the-vocabularies-under-a-caption).
+
+`vocabulary_documents(env)`
+: The document names of the vocabularies' generated pages. Empty before the pages are generated.
+
+`vocabulary_links(app, pagename)`
+: The links from the page `pagename` to every vocabulary's page, written as the page's table of
+  contents writes them. The navigation compares entries against them to know which are
+  vocabularies.
 
 `release_shadowed_pages(app, config)`
 : Connected to Sphinx's `config-inited` event. Deletes each generated source beside a file of the

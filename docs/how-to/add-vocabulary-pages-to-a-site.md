@@ -43,6 +43,25 @@ You need a Sphinx site that lists `sphinx_skos` in its `extensions` and sets
    sphinx-build -b dirhtml docs docs/_build/dirhtml
    ```
 
+## List the vocabularies under a caption
+
+To show the vocabularies in the navigation under a heading of their own, in an order you choose,
+list their pages in a captioned `toctree` instead of the index. Each vocabulary keeps its page
+address, and the index stays at `catalogue/`.
+
+````rst
+.. toctree::
+   :caption: Catalogue
+
+   catalogue/heat-flow-method
+   catalogue/temperature-method
+   catalogue/correction-flag
+````
+
+List every vocabulary. When the site lists every one itself, the index needs no entry and the
+build gives no warning about it. When one is missing, Sphinx warns that the index is in no table
+of contents, as it does when the site lists neither.
+
 ## Move a site from version 0.3
 
 Version 0.3 wrote the pages at the root of the source directory, at their page addresses. From

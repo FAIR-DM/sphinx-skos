@@ -203,6 +203,34 @@ class TestIndexPage:
         assert len(lines) == 1
         assert f"{INDEX}.rst" in lines[0]
 
+    @pytest.mark.sphinx("dirhtml", testroot="own-catalogue")
+    def test_a_site_that_lists_every_vocabulary_itself_need_not_list_the_index(
+        self, app: SphinxTestApp
+    ) -> None:
+        app.build()
+
+        assert app.warning.getvalue() == ""
+        assert Path(app.builder.get_outfilename(INDEX)).is_file()
+        for path in generated_sources(Path(app.srcdir)):
+            assert ":orphan:" not in path.read_text(encoding="utf-8")
+
+    def test_a_site_that_lists_some_vocabularies_itself_still_gets_the_warning(
+        self, make_app: Callable[..., SphinxTestApp], rootdir: Path, tmp_path: Path
+    ) -> None:
+        site = tmp_path / "site"
+        shutil.copytree(rootdir / "test-own-catalogue", site)
+        (site / "index.rst").write_text(
+            "Test site\n=========\n\n.. toctree::\n\n   catalogue/methods\n",
+            encoding="utf-8",
+        )
+
+        app = make_app("dirhtml", srcdir=site)
+        app.build()
+
+        lines = app.warning.getvalue().splitlines()
+        assert len(lines) == 1
+        assert f"{INDEX}.rst" in lines[0]
+
     @pytest.mark.sphinx("dirhtml", testroot="relations")
     def test_a_concept_in_no_vocabulary_is_in_a_toctree_of_the_index(
         self, app: SphinxTestApp
@@ -400,6 +428,63 @@ class TestVocabularyNavigation:
         links = set(sidebar_links(app, "index"))
         assert addresses(app, "index", vocabularies) <= links
         assert not addresses(app, "index", concepts) & links
+
+    @pytest.mark.sphinx("dirhtml", testroot="own-catalogue")
+    def test_vocabularies_at_the_top_level_show_no_concept_on_the_front_page(
+        self, app: SphinxTestApp
+    ) -> None:
+        app.build()
+
+        domain = app.env.domains["skos"]
+        resources = domain.vocabularies.resources
+        language = app.config.language
+        vocabularies = [uri for uri, kind in resources.items() if kind == "vocabulary"]
+        concepts = [
+            concept
+            for vocabulary in vocabularies
+            for concept in domain.vocabularies.concepts_in(vocabulary, language)
+        ]
+        assert concepts
+        links = set(sidebar_links(app, "index"))
+        assert addresses(app, "index", vocabularies) <= links
+        assert not addresses(app, "index", concepts) & links
+
+    @pytest.mark.sphinx("dirhtml", testroot="own-catalogue")
+    def test_vocabularies_at_the_top_level_open_only_the_page_s_vocabulary(
+        self, app: SphinxTestApp
+    ) -> None:
+        app.build()
+
+        domain = app.env.domains["skos"]
+        language = app.config.language
+        source = "catalogue/date-types/available"
+        own = [
+            uri
+            for uri in domain.vocabularies.concepts_in(BASE + "date-types", language)
+            if uri != BASE + "date-types/available"
+        ]
+        other = domain.vocabularies.concepts_in(BASE + "methods", language)
+        links = set(sidebar_links(app, source))
+        assert other
+        assert addresses(app, source, own) <= links
+        assert not addresses(app, source, other) & links
+
+    @pytest.mark.sphinx("dirhtml", testroot="own-catalogue")
+    def test_the_site_s_caption_and_order_reach_the_sidebar(
+        self, app: SphinxTestApp
+    ) -> None:
+        app.build()
+
+        domain = app.env.domains["skos"]
+        order = [BASE + "methods", BASE + "instruments", BASE + "date-types"]
+        expected = [
+            app.builder.get_relative_uri("index", domain.pages.docname_for(uri))
+            for uri in order
+        ]
+        links = [link for link in sidebar_links(app, "index") if link in expected]
+        assert links == expected
+        page = Path(app.builder.get_outfilename("index")).read_text(encoding="utf-8")
+        assert ">Catalogue<" in page
 
     @pytest.mark.sphinx("dirhtml", testroot="vocabularies")
     def test_the_vocabulary_page_body_shows_no_toctree(

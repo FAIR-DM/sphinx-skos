@@ -6,6 +6,16 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [v0.6.1] - 2026-12-14
+
+### Changed
+
+- A site that lists every vocabulary in a table of contents of its own, such as under a
+  `:caption:`, need not list the index. The index keeps its page and the build gives no warning
+  about it. A site that lists the index, or neither, builds as before.
+- A vocabulary listed at the top level of the navigation shows its concepts and collections only
+  on its own pages, as it already did one level down.
+
 ## [v0.6.0] - 2026-12-14
 
 ### Changed
