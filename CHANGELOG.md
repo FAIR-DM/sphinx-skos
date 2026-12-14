@@ -6,8 +6,11 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [v0.6.0] - 2026-12-14
+
 ### Changed
 
+- sphinx-daisyui 0.4 is allowed.
 - **Breaking:** a site that sets no `html_theme` is now built with
   [sphinx-daisyui](https://github.com/SamuelJennings/sphinx-daisyui) instead of Furo, and
   sphinx-daisyui replaces Furo as a dependency. A site that wants Furo installs it and sets
