@@ -6,6 +6,8 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [v0.6.1] - 2026-12-14
+
 ### Changed
 
 - A site that lists every vocabulary in a table of contents of its own, such as under a
