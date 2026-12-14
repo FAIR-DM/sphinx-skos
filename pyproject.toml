@@ -2,7 +2,7 @@
 name = "sphinx-skos"
 description = "A Sphinx extension that builds SKOS vocabularies into a documentation site, one page per concept"
 license = "MIT"
-version = "0.5.1"
+version = "0.6.0"
 readme = "README.md"
 authors = [{ name = "Sam", email = "samuel.scott.jennings@gmail.com" }]
 requires-python = ">=3.12"
@@ -23,7 +23,7 @@ classifiers = [
 ]
 dependencies = [
     "docutils>=0.21",
-    "sphinx-daisyui>=0.2.0,<0.3",
+    "sphinx-daisyui>=0.2.0,<0.5",
     "rdflib>=7.6",
     "sphinx>=9.0",
 ]
