@@ -81,9 +81,12 @@ there is no warning.
 ## Navigation
 
 The theme's navigation keeps the children of every top-level entry, and below that it opens only
-the branch of the page being read. On a concept's page it lists the concept's vocabulary with
-that vocabulary's concepts and collections, and the other vocabularies without theirs. A site of
-many vocabularies would otherwise list every concept of every vocabulary on every page.
+the branch of the page being read. A vocabulary's entry is the exception at every level: it shows
+its concepts and collections only on its own pages. On a concept's page the navigation lists the
+concept's vocabulary with that vocabulary's concepts and collections, and the other vocabularies
+without theirs. A site of many vocabularies would otherwise list every concept of every
+vocabulary on every page, including a site that lists its vocabularies at the top level under a
+caption.
 
 The extension does this by replacing the `toctree` function that a theme calls to draw its
 navigation, in the `html-page-context` event, before the theme reads it. The entries and their

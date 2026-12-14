@@ -136,8 +136,10 @@ and that the source directory outside `catalogue/` gained no generated file.
 5. **Given** a site that lists the index in one of its own tables of contents and nothing else
    from the directory, **When** it is built, **Then** the build emits no warning about a document
    missing from a table of contents, and no generated page is `:orphan:`.
-6. **Given** a site that does not list the index in any table of contents, **When** it is built,
-   **Then** the build emits one warning, about the index, and none for any other generated page.
+6. **Given** a site that lists neither the index nor every vocabulary in any table of contents,
+   **When** it is built, **Then** the build emits one warning, about the index, and none for any
+   other generated page. A site that lists every vocabulary itself gets no warning, and the
+   index keeps its page.
 7. **Given** a file in the generated-pages directory that the extension did not generate,
    **When** the site is built, **Then** the file is neither written over nor deleted, and a
    resource whose page would replace it gets no page and a warning naming both.
@@ -285,8 +287,9 @@ lists that file's prefixes.
   generated-pages directory, and depend on nothing else. *(US2)*
 - **FR-015**: The generated-pages directory MUST hold an index page listing every vocabulary in a
   table of contents. *(US2, US3)*
-- **FR-016**: No generated page MUST be `:orphan:`, and a site that lists the index in a table of
-  contents MUST build without warnings about documents missing from one. *(US2)*
+- **FR-016**: No generated page MUST be `:orphan:`, and a site that lists the index, or every
+  vocabulary, in a table of contents MUST build without warnings about documents missing from
+  one. *(US2)*
 - **FR-017**: The extension MUST never write over or delete a file it did not generate, inside the
   generated-pages directory or elsewhere. It MUST delete pages it generated that are no longer
   produced, including those an earlier version wrote at the old addresses. *(US2)*
@@ -300,7 +303,7 @@ lists that file's prefixes.
 - **FR-020**: A concept that belongs to several vocabularies MUST be listed under each without a
   build warning. *(US3)*
 - **FR-029**: Below its top-level entries, the navigation MUST open only the branch of the page
-  being read. *(US3)*
+  being read. A vocabulary's entry MUST open only on its own pages, at the top level too. *(US3)*
 
 **Downloads**
 
