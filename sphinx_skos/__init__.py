@@ -167,18 +167,94 @@ def find_outdated(
     return sorted(env.found_docs)
 
 
-def collapse_branches(tree: nodes.Element | None) -> None:
+def vocabulary_documents(env: BuildEnvironment) -> set[str]:
+    """Return the generated pages of the vocabularies.
+
+    Args:
+        env: The build environment.
+
+    Returns:
+        The document names of the vocabularies' pages, none before the pages
+        are generated.
+    """
+    domain = cast(SKOSDomain, env.domains["skos"])
+    if not hasattr(domain, "pages"):
+        return set()
+    return {
+        docname
+        for uri, docname in domain.pages.docnames.items()
+        if domain.vocabularies.resources.get(uri) == "vocabulary"
+    }
+
+
+def release_unlisted_index(app: Sphinx, env: BuildEnvironment) -> None:
+    """Spare the index its warning when the site lists every vocabulary itself.
+
+    A site may list the vocabularies in a table of contents of its own, under a
+    caption, instead of listing the index. The index then stays at its address
+    without a place in the navigation, as an orphan. A site that lists neither
+    still gets the warning about the index.
+
+    Args:
+        app: The Sphinx application building the site.
+        env: The build environment, after every document is read.
+    """
+    domain = cast(SKOSDomain, env.domains["skos"])
+    index = getattr(getattr(domain, "pages", None), "index_docname", None)
+    if index is None or index not in env.all_docs:
+        return
+    listed = {
+        child
+        for parent, children in env.toctree_includes.items()
+        if parent != index
+        for child in children
+    }
+    vocabularies = vocabulary_documents(env)
+    metadata = env.metadata.setdefault(index, {})
+    if vocabularies and vocabularies <= listed:
+        metadata["orphan"] = True
+    else:
+        metadata.pop("orphan", None)
+
+
+def collapse_branches(tree: nodes.Element | None, folded: set[str]) -> None:
     """Drop the children of every entry that is neither top level nor current.
+
+    A vocabulary's entry keeps its concepts and collections only when the page
+    is one of them, wherever it sits, so a site that lists the vocabularies at
+    the top level does not show every concept on every page.
 
     Args:
         tree: A table of contents as Sphinx builds it for a page, changed in
             place. ``None`` is left alone.
+        folded: The links, from the page, to the vocabularies' pages.
     """
     for item in list(tree.findall(nodes.list_item)) if tree else []:
-        if not {"toctree-l1", "current"} & set(item["classes"]):
-            for branch in item.children[:]:
-                if isinstance(branch, nodes.bullet_list):
-                    item.remove(branch)
+        classes = set(item["classes"])
+        if "current" in classes:
+            continue
+        link = next(iter(item.findall(nodes.reference)), None)
+        if "toctree-l1" in classes and (link is None or link["refuri"] not in folded):
+            continue
+        for branch in item.children[:]:
+            if isinstance(branch, nodes.bullet_list):
+                item.remove(branch)
+
+
+def vocabulary_links(app: Sphinx, pagename: str) -> set[str]:
+    """Return the links from a page to the vocabularies' pages.
+
+    Args:
+        app: The Sphinx application building the site.
+        pagename: The page being written.
+
+    Returns:
+        Each link as the page's table of contents writes it.
+    """
+    return {
+        app.builder.get_relative_uri(pagename, docname)
+        for docname in vocabulary_documents(app.env)
+    }
 
 
 def collapse_navigation(
@@ -216,7 +292,7 @@ def collapse_navigation(
         tree = global_toctree_for_doc(
             app.env, pagename, builder, tags=builder.tags, collapse=collapse, **kwargs
         )
-        collapse_branches(tree)
+        collapse_branches(tree, vocabulary_links(app, pagename))
         return builder.render_partial(tree)["fragment"]
 
     context["toctree"] = toctree
@@ -255,7 +331,7 @@ def collapse_daisyui_navigation(
         collapse=options.flag("collapse_navigation"),
         includehidden=options.flag("sidebar_includehidden", True),
     )
-    collapse_branches(site.tree)
+    collapse_branches(site.tree, vocabulary_links(app, pagename))
     show_nav_level = options.number("show_nav_level", 1)
     daisy["navigation"] = (
         site.section_menu(show_nav_level)
@@ -286,6 +362,7 @@ def setup(app: Sphinx) -> ExtensionMetadata:
     app.connect("config-inited", release_shadowed_pages)
     app.connect("builder-inited", generate_pages)
     app.connect("env-get-outdated", find_outdated)
+    app.connect("env-updated", release_unlisted_index)
     app.connect("html-page-context", write_copies)
     app.connect("html-page-context", collapse_navigation, priority=400)
     app.connect("html-page-context", collapse_daisyui_navigation, priority=900)
