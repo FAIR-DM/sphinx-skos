@@ -6,6 +6,12 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [v0.6.2] - 2026-12-17
+
+### Changed
+
+- sphinx-daisyui 0.5 and 0.6 are allowed, as well as 0.2 to 0.4.
+
 ## [v0.6.1] - 2026-12-14
 
 ### Changed
