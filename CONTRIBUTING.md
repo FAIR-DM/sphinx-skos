@@ -42,7 +42,7 @@ uv run pre-commit install
    uv run pre-commit run --all-files
    ```
 
-5. Add a line to `CHANGELOG.md` under `[Unreleased]` if the change is visible to a site author.
+5. Record the change as a file in `changelog.d/` if a user or a developer would notice it: run `uvx scriv create` and write one entry. Do not edit `CHANGELOG.md`; the release collects the files into it.
 6. Open a pull request that says what changed and why.
 
 ## Standards
