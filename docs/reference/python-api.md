@@ -194,8 +194,9 @@ warnings take part in Sphinx's warning handling, including `-W`.
 
 `SKOSDomain`
 : The `skos` domain. It holds the three directives, and the `vocabularies` and `pages` of the
-  build in progress, and the `fingerprint` of the vocabulary files and the extension `version` the
-  environment was last read with in its `data`.
+  build in progress, and the `fingerprint` of the vocabulary files and the `extension_version` the
+  environment was last read with in its `data`. Its `version` key is Sphinx's own, the
+  domain's data version.
 
 ## Module `sphinx_skos.directives`
 

@@ -157,13 +157,13 @@ def find_outdated(
     """
     domain = cast(SKOSDomain, env.domains["skos"])
     fingerprint = domain.vocabularies.fingerprint
-    if (domain.data["fingerprint"], domain.data.get("version")) == (
+    if (domain.data["fingerprint"], domain.data["extension_version"]) == (
         fingerprint,
         __version__,
     ):
         return []
     domain.data["fingerprint"] = fingerprint
-    domain.data["version"] = __version__
+    domain.data["extension_version"] = __version__
     return sorted(env.found_docs)
 
 

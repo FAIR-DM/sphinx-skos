@@ -29,7 +29,7 @@ class SKOSDomain(Domain):
         "concept": ConceptDirective,
         "collection": CollectionDirective,
     }
-    initial_data: ClassVar = {"fingerprint": "", "version": ""}
+    initial_data: ClassVar = {"fingerprint": "", "extension_version": ""}
 
     vocabularies: Vocabularies
     pages: GeneratedPages

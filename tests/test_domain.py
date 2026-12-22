@@ -169,6 +169,18 @@ class TestRebuild:
         assert output_files(app) == files
         assert doctrees(app, app.env.found_docs) == trees
 
+    def test_an_unchanged_rebuild_reads_no_document(
+        self, make_app: MakeApp, rootdir: Path, tmp_path: Path
+    ) -> None:
+        site = copy_site(rootdir, tmp_path)
+        first = build(make_app, site)
+        read_at = dict(first.env.all_docs)
+
+        app = build(make_app, site)
+
+        assert read_at
+        assert dict(app.env.all_docs) == read_at
+
     def test_a_rebuild_with_another_extension_version_rereads_every_page(
         self,
         make_app: MakeApp,
