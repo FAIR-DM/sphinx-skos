@@ -6,6 +6,18 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+<!-- scriv-insert-here -->
+
+## [v0.6.3] - 2026-12-28
+
+### Changed
+
+- Pull request checks skip draft pull requests, and skip the test suite when only documentation or a release changed. Changes are recorded as files in `changelog.d/` instead of lines in `CHANGELOG.md`; run `uvx scriv create` to add one.
+
+### Fixed
+
+- A second build of an unchanged site reads no document again. The extension's version was stored under the key Sphinx uses for a domain's data version, so every build discarded the saved environment with `data of 'SKOS' domain out of date`. It is now stored as `extension_version`; a change to the vocabulary files or an upgrade of the extension still rereads every document.
+
 ## [v0.6.2] - 2026-12-17
 
 ### Changed
